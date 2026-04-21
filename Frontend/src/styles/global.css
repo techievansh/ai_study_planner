@@ -1,0 +1,45 @@
+/* ── Font imports (backup if not in index.html) ─────────────── */
+@import url("https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=DM+Sans:wght@400;500;600&display=swap");
+
+/* ── Global resets ───────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* ── Selection highlight ─────────────────────────────────────── */
+::selection {
+  background-color: rgba(45, 212, 191, 0.25);
+  color: #fff;
+}
+
+/* ── Utility: glass card ─────────────────────────────────────── */
+.glass-card {
+  background: rgba(13, 20, 38, 0.75);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(45, 212, 191, 0.12);
+  border-radius: 1.25rem;
+}
+
+/* ── Utility: teal glow button ───────────────────────────────── */
+.btn-teal {
+  background-color: #14b8a6;
+  color: #0a0f1e;
+  font-weight: 700;
+  border-radius: 0.75rem;
+  padding: 0.75rem 1.5rem;
+  transition: background-color 0.2s, transform 0.15s;
+}
+.btn-teal:hover  { background-color: #2dd4bf; }
+.btn-teal:active { transform: scale(0.97); }
+
+/* ── Page fade-in animation ──────────────────────────────────── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0);    }
+}
+.fade-up {
+  animation: fadeUp 0.4s ease-out both;
+}

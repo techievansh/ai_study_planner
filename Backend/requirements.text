@@ -1,0 +1,8 @@
+flask
+streamlit
+psycopg2-binary
+requests
+pandas
+plotly
+scikit-learn
+joblib

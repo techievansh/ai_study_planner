@@ -1,0 +1,20 @@
+# Node
+node_modules/
+dist/
+.env
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+env/
+instance/
+
+# IDE
+.vscode/
+.idea/
+.gemini/
+
+# Database (optional - keep if you want demo data to be pushed)
+# Backend/services/*.db
