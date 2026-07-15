@@ -3,6 +3,7 @@ import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import Sidebar from "../components/Sidebar";
 import Navbar from "../components/Navbar";
+import GlobalSearch from "../components/GlobalSearch";
 import useAuth from "../hooks/useAuth";
 import Loader from "../components/Loader";
 
@@ -35,6 +36,7 @@ const MainLayout = () => {
   return (
     <div className="flex min-h-screen bg-navy-900 font-body">
       <Sidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
+      <GlobalSearch />
 
       <div className="flex-1 flex flex-col min-w-0">
         <Navbar onMenuClick={() => setIsSidebarOpen(true)} />

@@ -5,9 +5,14 @@ export const APP_TAGLINE = "Smart Planning. Better Results.";
 // ─── Navigation Links ─────────────────────────────────────────
 export const NAV_LINKS = [
   { label: "Dashboard", path: "/dashboard", icon: "LayoutDashboard" },
+  { label: "Focus Mode", path: "/focus-mode", icon: "Timer" },
   { label: "Add Log", path: "/add-log", icon: "PlusCircle" },
+  { label: "Calendar", path: "/calendar", icon: "CalendarDays" },
+  { label: "Notes", path: "/notes", icon: "BookOpen" },
+  { label: "Resume Builder", path: "/resume-builder", icon: "UserCircle" },
+  { label: "Attendance Predictor", path: "/attendance-predictor", icon: "CalendarDays" },
   { label: "Analytics", path: "/analytics", icon: "BarChart2" },
-  { label: "Planner", path: "/planner", icon: "CalendarDays" },
+  { label: "Planner", path: "/planner", icon: "BookOpen" },
   { label: "Burnout", path: "/burnout", icon: "Flame" },
   { label: "Prediction", path: "/prediction", icon: "Sparkles" },
   { label: "Profile", path: "/profile", icon: "UserCircle" },

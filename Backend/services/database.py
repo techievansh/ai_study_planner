@@ -53,6 +53,14 @@ def init_database():
         cur.execute("ALTER TABLE students ADD COLUMN last_study_date TEXT")
     except sqlite3.OperationalError:
         pass
+    try:
+        cur.execute("ALTER TABLE students ADD COLUMN created_at DATETIME DEFAULT CURRENT_TIMESTAMP")
+    except sqlite3.OperationalError:
+        pass
+    try:
+        cur.execute("UPDATE students SET created_at = CURRENT_TIMESTAMP WHERE created_at IS NULL")
+    except Exception:
+        pass
 
     # Create study_logs table
     cur.execute('''
@@ -77,6 +85,42 @@ def init_database():
         )
     ''')
 
+    # Create notifications table
+    cur.execute('''
+        CREATE TABLE IF NOT EXISTS notifications (
+            id TEXT PRIMARY KEY,
+            student_id INTEGER NOT NULL,
+            title TEXT NOT NULL,
+            description TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'unread',
+            FOREIGN KEY(student_id) REFERENCES students(id) ON DELETE CASCADE
+        )
+    ''')
+
+    # Create achievements table
+    cur.execute('''
+        CREATE TABLE IF NOT EXISTS achievements (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            student_id INTEGER NOT NULL,
+            badge_name TEXT NOT NULL,
+            unlocked_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY(student_id) REFERENCES students(id) ON DELETE CASCADE,
+            UNIQUE(student_id, badge_name)
+        )
+    ''')
+
+    # Create events table
+    cur.execute('''
+        CREATE TABLE IF NOT EXISTS events (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            student_id INTEGER NOT NULL,
+            title TEXT NOT NULL,
+            event_type TEXT NOT NULL, -- 'exam', 'assignment', 'deadline'
+            event_date DATE NOT NULL,
+            FOREIGN KEY(student_id) REFERENCES students(id) ON DELETE CASCADE
+        )
+    ''')
+
     # Create courses table
     cur.execute('''
         CREATE TABLE IF NOT EXISTS courses (
@@ -93,6 +137,47 @@ def init_database():
             course_id INTEGER NOT NULL,
             subject_name TEXT NOT NULL,
             FOREIGN KEY(course_id) REFERENCES courses(id) ON DELETE CASCADE
+        )
+    ''')
+
+    # Create notes table (UPGRADE 8)
+    cur.execute('''
+        CREATE TABLE IF NOT EXISTS notes (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            student_id INTEGER NOT NULL,
+            title TEXT NOT NULL,
+            content TEXT NOT NULL,
+            category TEXT NOT NULL DEFAULT 'General',
+            tags TEXT NOT NULL DEFAULT '',
+            is_pinned INTEGER NOT NULL DEFAULT 0,
+            is_favourite INTEGER NOT NULL DEFAULT 0,
+            color TEXT NOT NULL DEFAULT '#1e293b',
+            updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY(student_id) REFERENCES students(id) ON DELETE CASCADE
+        )
+    ''')
+    # Create activities table (UPGRADE 15)
+    cur.execute('''
+        CREATE TABLE IF NOT EXISTS activities (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            student_id INTEGER NOT NULL,
+            activity_type TEXT NOT NULL,
+            description TEXT NOT NULL,
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY(student_id) REFERENCES students(id) ON DELETE CASCADE
+        )
+    ''')
+
+    # Create study sessions table (UPGRADE 19)
+    cur.execute('''
+        CREATE TABLE IF NOT EXISTS study_sessions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            student_id INTEGER NOT NULL,
+            subject TEXT NOT NULL,
+            duration_seconds INTEGER NOT NULL DEFAULT 0,
+            status TEXT NOT NULL DEFAULT 'active',
+            started_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY(student_id) REFERENCES students(id) ON DELETE CASCADE
         )
     ''')
 
@@ -150,7 +235,7 @@ def get_connection():
     """
     Create and return a new database connection
     """
-    conn = sqlite3.connect(DB_PATH)
+    conn = sqlite3.connect(DB_PATH, timeout=30.0)
     return conn
 
 
@@ -159,16 +244,17 @@ def execute_query(query, params=None, fetch=False):
     Common function to execute queries
     """
     conn = get_connection()
-    cur = conn.cursor()
-
-    cur.execute(query, params or ())
-
-    if fetch:
-        result = cur.fetchall()
-    else:
-        conn.commit()
-        result = None
-
-    cur.close()
-    conn.close()
-    return result
+    try:
+        cur = conn.cursor()
+        try:
+            cur.execute(query, params or ())
+            if fetch:
+                result = cur.fetchall()
+            else:
+                conn.commit()
+                result = None
+            return result
+        finally:
+            cur.close()
+    finally:
+        conn.close()

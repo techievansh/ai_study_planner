@@ -85,7 +85,7 @@ const Signup = () => {
     try {
       const res = await signupUser(form);
       const { student_id, name } = res.data;
-      login(student_id, name);
+      login(student_id, name, null, form.course_name, form.education_type);
       navigate("/dashboard");
     } catch (err) {
       setError(

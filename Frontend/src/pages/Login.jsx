@@ -25,8 +25,8 @@ const Login = () => {
 
     try {
       const res = await loginUser(form);
-      const { student_id, name, profile_pic } = res.data;
-      login(student_id, name, profile_pic);
+      const { student_id, name, profile_pic, education_type, course_name } = res.data;
+      login(student_id, name, profile_pic, course_name, education_type);
       navigate("/dashboard");
     } catch (err) {
       setError(

@@ -52,13 +52,13 @@ export const getGradeColor = (grade) => {
 
 // ─── Format date to readable string ──────────────────────────
 export const formatDate = (dateStr) => {
-  if (!dateStr) return "N/A";
+  if (!dateStr) return null;
   const date = new Date(dateStr);
-  return date.toLocaleDateString("en-IN", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+  if (isNaN(date.getTime())) return null;
+  const day = String(date.getDate()).padStart(2, '0');
+  const month = date.toLocaleString('en-US', { month: 'short' });
+  const year = date.getFullYear();
+  return `${day} ${month} ${year}`;
 };
 
 // ─── Truncate long strings ────────────────────────────────────
